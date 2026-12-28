@@ -1,9 +1,12 @@
-def Partition(array):
+from typing import Iterator
+
+def _Partition(array) -> Iterator:
     '''This picks the first element of an array as the pivot, 
-    and forces elements smaller than the pivot to the left and elements larger than it to the right.'''
+    and forces elements smaller than the pivot to the left and elements larger than it to the right. Wants steps stops
+    the generation of steps which are used in the tutorial example'''
 
     if len(array) == 1:
-        return array
+        return 0
     elif len(array) == 2:
         if array[1] > array[0]: return 0
         else:
@@ -38,11 +41,37 @@ def Partition(array):
                 array[pointer] = tmp
                 return right
 
-def QuickSort(array):
+def Partition(array, wantsSteps):
+    generator = _Partition(array)
+
+    if not wantsSteps:
+        while True:
+            try:
+                next(generator)
+            except StopIteration as e:
+                return e.value
+    else:
+        return generator
+
+def _QuickSort(array) -> Iterator:
     if len(array) <= 1:
         return array
     else:
-        firstPartition = Partition(array)
+        firstPartition = Partition(array, False)
         lhs = array[:firstPartition]
+        yield f"Take the left hand side up to and not including the partition itself: {lhs}"
         rhs = array[firstPartition + 1:]
-        return QuickSort(lhs) + [array[firstPartition]] + QuickSort(rhs)
+        yield f"Take the right hand side from and not including the partition itself to the end of the array: {rhs}"
+        return QuickSort(lhs, False) + [array[firstPartition]] + QuickSort(rhs, False)
+
+def QuickSort(array, wantsSteps):
+    quickSortGenerator = _QuickSort(array)
+
+    if not wantsSteps:
+        while True:
+            try:
+                next(quickSortGenerator)
+            except StopIteration as e:
+                return e.value
+    else:
+        return quickSortGenerator
