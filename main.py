@@ -7,7 +7,8 @@ def RunMain():
     myGui.DrawTextLabel(True)
     myGui.AssignAndDrawPointers()
     myGui.DrawTextLabel(False, "Welcome to QuickSort!")
-    myGui.DrawNextButton()
+    myGui.DrawButton("PARTITIONING TUTORIAL", myGui.PerformPartitionTutorial)
+    myGui.DrawButton("QUICKSORT TUTORIAL", myGui.PerformQuicksortTutorial)
     myGui.RunTkinter()
 
 RunMain()

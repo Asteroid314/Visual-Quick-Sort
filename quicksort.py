@@ -19,7 +19,7 @@ def _Partition(array) -> Iterator:
         yield "Pointer set to first element in array"
         left = 1
         right = len(array) - 1
-        yield "Left and right set to the second and last element in array"
+        yield "Left and right set to the second \n and last element in array"
         while left < right:
             while array[left] <= array[pointer] and left < len(array)-1:
                 left += 1
@@ -35,7 +35,7 @@ def _Partition(array) -> Iterator:
                 array[left] = tmp
 
             elif left >= right:
-                yield "Left and right have crossed, so we swap pointer and right and partition was successful"
+                yield "Left and right have crossed, \n so we swap pointer and right \n and partition was successful"
                 tmp = array[right]
                 array[right] = array[pointer]
                 array[pointer] = tmp

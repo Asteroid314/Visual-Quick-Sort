@@ -1,17 +1,25 @@
-from quicksort import QuickSort
+from quicksort import *
 import tkinter
 from errors import *
 
 class Gui:
     def __init__(self, array : list, width : str = '500', height : str = '500'):
+        #Array
+        self.array = array
+        
+        #Screen geometry variables
         self.width = width
         self.height = height
-        self.step = 0
+        
+        #Tkinter based GUI variables
         self.root = tkinter.Tk()
-        self.array = array
         self.textBox = None #this is needed so that you can write each instruction to the text box
         self.labels : list[tkinter.Label] = []
-        self.nextButton = None
+        self.buttonsArray = []
+        
+        #Quick Sort variables
+        self.partitionGeneration, self.quicksortGeneration = None, None
+        self.pivot, self.left, self.right = 0, 1, -1
 
     def RunTkinter(self):
         '''Initialises the geometry of tkinter screen and runs it'''
@@ -61,16 +69,15 @@ class Gui:
             else:
                 raise UndefinedError("Trying to write no text to text box.")
 
-    def DrawNextButton(self):
-        '''The routine used to draw the button which runs the user through the program. Also implements its functionality'''
-        self.nextButton = tkinter.Button(
+    def DrawButton(self, txt : str, functionToCall):
+        '''The routine used to draw the buttons which run them through quicksort tutorial and partitioning tutorial. It is only meant for these use cases.'''
+        self.buttonsArray.append(tkinter.Button(
             self.root,
-            text = "NEXT",
+            text = txt,
             font = "Arial",
             bg = "White", 
-            command = self.CallNextTask
-            )
-        self.nextButton.pack(pady = 10)
+            command = functionToCall
+            ).pack(pady = 10))
 
     def AssignAndDrawPointers(self):
         '''A function to create pivot pointer, left pointer and right pointer. The pivot pointer is always the first element'''
@@ -83,5 +90,18 @@ class Gui:
             self.labels[right].config(bg = "cyan")
         self.DrawArrayOnScreen(False)
 
-    def CallNextTask(self):
-        '''Called when self.nextButton is pressed. Calls the next instruction in the quick sort routine.'''
+    def PerformPartitionTutorial(self):
+        '''Called when partition tutorial pressed. Undergoes the tutorial for how partitions work.'''
+        if self.partitionGeneration is None:
+            self.partitionGeneration = Partition(self.array, True) #we do want steps for this as it is part of the tutorial
+        self.DrawTextLabel(False, next(self.partitionGeneration))
+        
+    def PerformQuicksortTutorial(self):
+        '''Called when self.nextButton is pressed. Undergoes the tutorial for how quickSort works 
+        without manually performing the partitioning tutorial repeatedly'''
+        if self.quicksortGeneration is None:
+            self.quicksortGeneration = QuickSort(self.array, True)
+        self.DrawTextLabel(False, next(self.quicksortGeneration))
+        
+    def MoveElementAndPointers(self, start, end):
+        '''This is useful for moving an element in an array whilst retaining the pointer on that element.'''
