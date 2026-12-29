@@ -34,10 +34,8 @@ class QuickSort:
                     yield f"Right decremented as {self.array[self.rightIdx + 1]} >= {self.array[self.pivotIdx]}"
 
                 if self.leftIdx < self.rightIdx: #default case
-                    yield "Left was not larger than right, so we swap left and right and continue"
-                    tmp = self.array[self.rightIdx]
-                    self.array[self.rightIdx] = self.array[self.leftIdx]
-                    self.array[self.leftIdx] = tmp
+                    self.leftIdx, self.rightIdx = self.rightIdx, self.leftIdx
+                    yield "Left was not larger than right, so we swap left and right pointers and continue"
 
                 elif self.leftIdx >= self.rightIdx:
                     yield "Left and right have crossed, \n so we swap pointer and right \n and partition was successful"

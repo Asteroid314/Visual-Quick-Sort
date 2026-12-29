@@ -14,6 +14,11 @@ class Pointer:
             raise IndexError("The index set for this pointer is greater than the length of the array")
         else:
             self.array[self.idx].config(bg = self.colour)
+            
+    def RefreshPointer(self):
+        '''Refreshses the pointer to make sure overlaps do not later cause the pointer to disappear. Should be called whenever
+        anything relating to the pointers is ran'''
+        self.array[self.idx].config(bg = self.colour)
     
     def MovePointer(self, newIdx):
         if type(newIdx) != int:
@@ -140,3 +145,8 @@ class Gui:
             self.leftPointer.MovePointer(quickSortLeft)
         if quickSortRight != self.rightPointer:
             self.rightPointer.MovePointer(quickSortRight)
+            
+        self.pivotPointer.RefreshPointer()
+        self.leftPointer.RefreshPointer()
+        self.rightPointer.RefreshPointer()
+        
