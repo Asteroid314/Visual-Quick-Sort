@@ -3,12 +3,15 @@ import tkinter
 from errors import *
 
 class Pointer:
-    def __init__(self, colour : str, idx : int, array : list):
+    def __init__(self, colour : str, idx : int, array : list, latches : bool):
         self.colour = colour
         self.idx = idx
         self.defaultIdx = self.idx
         self.array : list[tkinter.Label] = array
         self.defaultColour = "White" #colour of default elements in the array
+        self.latches = latches
+        if self.latches:
+            self.latchChar = self.array[self.idx].cget("text")
         
     def InitialisePointer(self):
         if self.idx >= len(self.array):
@@ -16,23 +19,35 @@ class Pointer:
         else:
             self.array[self.idx].config(bg = self.colour)
             
-    def RefreshPointer(self):
-        '''Refreshses the pointer to make sure overlaps do not later cause the pointer to disappear. Should be called whenever
-        anything relating to the pointers is ran'''
+    def RefreshPointerAndArray(self, newArray):
+        '''Refreshes the pointer to make sure overlaps do not cause it to disappear. Also if the pointer is latched to a character makes sure it follows
+        it at all times.'''
+        #refresh array
+        self.array = newArray
+        #refresh pointer
+        if self.latches:
+            self.array[self.idx].config(bg = self.defaultColour)
+            for index, element in enumerate(self.array):
+                if element.cget("text") == self.latchChar:
+                    self.idx = index
+                    break
+                
         self.array[self.idx].config(bg = self.colour)
     
     def MovePointer(self, newIdx):
-        if type(newIdx) != int:
-            raise TypeError("newIdx must be of type integer")
-        elif newIdx >= len(self.array):
-            raise IndexError(f"Trying to move the pointer to an index that does not exist in the array: {newIdx}")
-        else:
-            if self.idx == newIdx: return True
+        '''Function to move the pointer to another character. Will not work for pointers that are latched to a character since they cannot be moved to another character.'''
+        if not self.latches:
+            if type(newIdx) != int:
+                raise TypeError("newIdx must be of type integer")
+            elif newIdx >= len(self.array):
+                raise IndexError(f"Trying to move the pointer to an index that does not exist in the array: {newIdx}")
             else:
-                self.array[self.idx].config(bg = self.defaultColour)
-                self.idx = newIdx
-                self.array[self.idx].config(bg = self.colour)
-        return True
+                if self.idx == newIdx: return True
+                else:
+                    self.array[self.idx].config(bg = self.defaultColour)
+                    self.idx = newIdx
+                    self.array[self.idx].config(bg = self.colour)
+            return True
     
     def ResetPointer(self):
         self.MovePointer(self.defaultIdx)
@@ -117,9 +132,9 @@ class Gui:
 
     def InitialisePointers(self):
         '''A function to create pivot pointer, left pointer and right pointer. The pivot pointer is always the first element'''
-        self.pivotPointer = Pointer("Red", 0, self.labels)
-        self.leftPointer = Pointer("Green", 1, self.labels)
-        self.rightPointer = Pointer("Cyan", len(self.labels) - 1, self.labels)
+        self.pivotPointer = Pointer("Red", 0, self.labels, True)
+        self.leftPointer = Pointer("Green", 1, self.labels, False)
+        self.rightPointer = Pointer("Cyan", len(self.labels) - 1, self.labels, False)
         
         self.pivotPointer.InitialisePointer()
         self.leftPointer.InitialisePointer()
@@ -127,9 +142,9 @@ class Gui:
         
     def RefreshPointers(self):
         '''Just refreshes the three pointers'''
-        self.pivotPointer.RefreshPointer()
-        self.leftPointer.RefreshPointer()
-        self.rightPointer.RefreshPointer()
+        self.pivotPointer.RefreshPointerAndArray(self.labels)
+        self.leftPointer.RefreshPointerAndArray(self.labels)
+        self.rightPointer.RefreshPointerAndArray(self.labels)
         
     def ResetPointers(self):
         '''Just resets the three pointers'''
@@ -145,9 +160,9 @@ class Gui:
         try:
             nextYield = next(self.partitionInstructions)
             self.DrawTextLabel(False, nextYield[0])
-            self.ReceiveQuickSortData(nextYield[1])
             self.array = nextYield[2]
             self.DrawArrayOnScreen(False)
+            self.ReceiveQuickSortData(nextYield[1])
         except StopIteration:
             self.DrawTextLabel(False, "Partitioning tutorial complete!")
             self.ResetPointers()
@@ -161,6 +176,8 @@ class Gui:
         try:
             nextYield = next(self.quickSortInstructions)
             self.DrawTextLabel(False, nextYield[0])
+            self.array = nextYield[2]
+            self.DrawArrayOnScreen(False)
             self.ReceiveQuickSortData(nextYield[1])
         except StopIteration:
             self.DrawTextLabel(False, "Quick Sort tutorial complete!")
@@ -174,8 +191,8 @@ class Gui:
         if switch == True:
             if quickSortPivotIdx != self.pivotPointer.idx:
                 self.pivotPointer.MovePointer(quickSortPivotIdx)
-            elif quickSortLeftIdx != self.leftPointer.idx:
+            if quickSortLeftIdx != self.leftPointer.idx:
                 self.leftPointer.MovePointer(quickSortLeftIdx)
-            elif quickSortRightIdx != self.rightPointer.idx:
+            if quickSortRightIdx != self.rightPointer.idx:
                 self.rightPointer.MovePointer(quickSortRightIdx)        
         self.RefreshPointers()

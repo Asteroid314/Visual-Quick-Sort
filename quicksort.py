@@ -43,6 +43,7 @@ class QuickSortClass:
                 tmp = arr[self.pivotIdx]
                 arr[self.pivotIdx] = arr[self.rightIdx]
                 arr[self.rightIdx] = tmp
+                self.pivotIdx, self.rightIdx = self.rightIdx, self.pivotIdx
                 yield ("Left and right have crossed, \n so we swap pivot and right value \n and partition was successful", True, arr)
                 return self.rightIdx
 
@@ -72,7 +73,6 @@ class QuickSortClass:
 
     def QuickSort(self, arr, wantsSteps):
         quickSortGenerator = self._QuickSort(arr)
-
         if not wantsSteps:
             while True:
                 try:
