@@ -6,6 +6,7 @@ class Pointer:
     def __init__(self, colour : str, idx : int, array : list):
         self.colour = colour
         self.idx = idx
+        self.defaultIdx = self.idx
         self.array : list[tkinter.Label] = array
         self.defaultColour = "White" #colour of default elements in the array
         
@@ -32,6 +33,9 @@ class Pointer:
                 self.idx = newIdx
                 self.array[self.idx].config(bg = self.colour)
         return True
+    
+    def ResetPointer(self):
+        self.MovePointer(self.defaultIdx)
 
 class Gui:
     def __init__(self, array : list, width : str = '500', height : str = '500'):
@@ -49,7 +53,7 @@ class Gui:
         self.buttonsArray = []
         
         #Quick Sort variables
-        self.quickSortInstance = QuickSort(self.array, 0, 1, len(self.array) - 1)
+        self.quickSortInstance = QuickSortClass(self.array, 0, 1, len(self.array) - 1)
         self.partitionInstructions, self.quickSortInstructions = None, None
         self.pivotPointer, self.leftPointer, self.rightPointer = None, None, None
 
@@ -120,33 +124,58 @@ class Gui:
         self.pivotPointer.InitialisePointer()
         self.leftPointer.InitialisePointer()
         self.rightPointer.InitialisePointer()
+        
+    def RefreshPointers(self):
+        '''Just refreshes the three pointers'''
+        self.pivotPointer.RefreshPointer()
+        self.leftPointer.RefreshPointer()
+        self.rightPointer.RefreshPointer()
+        
+    def ResetPointers(self):
+        '''Just resets the three pointers'''
+        self.pivotPointer.ResetPointer()
+        self.leftPointer.ResetPointer()
+        self.rightPointer.ResetPointer()
+        
 
     def PerformPartitionTutorial(self):
         '''Called when partition tutorial pressed. Undergoes the tutorial for how partitioning from the pivot works.'''
         if self.partitionInstructions is None:
-            self.partitionInstructions = self.quickSortInstance.Partition(True) #we do want steps for this as it is part of the tutorial
-        self.DrawTextLabel(False, next(self.partitionInstructions))
-        self.ReceiveQuickSortData()
+            self.partitionInstructions = self.quickSortInstance.Partition(self.array, True) #we do want steps for this as it is part of the tutorial
+        try:
+            nextYield = next(self.partitionInstructions)
+            self.DrawTextLabel(False, nextYield[0])
+            self.ReceiveQuickSortData(nextYield[1])
+            self.array = nextYield[2]
+            self.DrawArrayOnScreen(False)
+        except StopIteration:
+            self.DrawTextLabel(False, "Partitioning tutorial complete!")
+            self.ResetPointers()
+            self.RefreshPointers()
         
     def PerformQuicksortTutorial(self):
         '''Called when self.nextButton is pressed. Undergoes the tutorial for how quickSort works 
         without manually performing the partitioning tutorial repeatedly'''
         if self.quickSortInstructions is None:
-            self.quickSortInstructions = self.quickSortInstance.QuickSort(True)
-        self.DrawTextLabel(False, next(self.quickSortInstructions))
+            self.quickSortInstructions = self.quickSortInstance.QuickSort(self.array, True)
+        try:
+            nextYield = next(self.quickSortInstructions)
+            self.DrawTextLabel(False, nextYield[0])
+            self.ReceiveQuickSortData(nextYield[1])
+        except StopIteration:
+            self.DrawTextLabel(False, "Quick Sort tutorial complete!")
+            self.ResetPointers()
+            self.RefreshPointers()
         
-    def ReceiveQuickSortData(self):
-        '''This function grabs the values of pointers and the state of the array at each generation of the quick sort or partitioning and then draws updates
-        onto the screen from this.'''
-        quickSortPivot, quickSortLeft, quickSortRight = self.quickSortInstance.pivotIdx, self.quickSortInstance.leftIdx, self.quickSortInstance.rightIdx
-        if quickSortPivot != self.pivotPointer:
-            self.pivotPointer.MovePointer(quickSortPivot)
-        if quickSortLeft != self.leftPointer:
-            self.leftPointer.MovePointer(quickSortLeft)
-        if quickSortRight != self.rightPointer:
-            self.rightPointer.MovePointer(quickSortRight)
-            
-        self.pivotPointer.RefreshPointer()
-        self.leftPointer.RefreshPointer()
-        self.rightPointer.RefreshPointer()
         
+    def ReceiveQuickSortData(self, switch : bool):
+        '''Two modes: do nothing or update pointers'''
+        quickSortPivotIdx, quickSortLeftIdx, quickSortRightIdx = self.quickSortInstance.pivotIdx, self.quickSortInstance.leftIdx, self.quickSortInstance.rightIdx
+        if switch == True:
+            if quickSortPivotIdx != self.pivotPointer.idx:
+                self.pivotPointer.MovePointer(quickSortPivotIdx)
+            elif quickSortLeftIdx != self.leftPointer.idx:
+                self.leftPointer.MovePointer(quickSortLeftIdx)
+            elif quickSortRightIdx != self.rightPointer.idx:
+                self.rightPointer.MovePointer(quickSortRightIdx)        
+        self.RefreshPointers()

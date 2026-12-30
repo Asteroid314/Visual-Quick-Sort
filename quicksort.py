@@ -1,52 +1,54 @@
 from typing import Iterator
 
-class QuickSort:
+class QuickSortClass:
     def __init__(self, array, pivotIdx, leftIdx, rightIdx):
         self.array = array
         self.pivotIdx = pivotIdx
         self.leftIdx = leftIdx
         self.rightIdx = rightIdx
         
-    def _Partition(self) -> Iterator:
-        '''This picks the first element of self.array as the pivot, 
+    def _Partition(self, arr) -> Iterator:
+        '''This picks the first element of arr as the pivot, 
         and forces elements smaller than the pivot to the left and elements larger than it to the right. Wants steps stops
         the generation of steps which are used in the tutorial example'''
 
-        if len(self.array) == 1:
+        if len(arr) == 1:
             return 0
-        elif len(self.array) == 2:
-            if self.array[1] > self.array[0]: return 0
+        elif len(arr) == 2:
+            if arr[1] > arr[0]: return 0
             else:
-                tmp = self.array[1]
-                self.array[1] = self.array[0]
-                self.array[0] = tmp
+                tmp = arr[1]
+                arr[1] = arr[0]
+                arr[0] = tmp
                 return 1
         else:
-            yield f"Pointer set to first element in \n self.array: {self.array[self.pivotIdx]}"
-            yield f"Left and right set to the second \n and last element in \n self.array: {self.array[self.leftIdx]}, {self.array[self.rightIdx]}"
+            yield (f"Pointer set to first element in \n arr: {arr[self.pivotIdx]}", False, arr)
+            yield (f"Left and right set to the second \n and last element in \n arr: {arr[self.leftIdx]}, {arr[self.rightIdx]}", False, arr)
             while self.leftIdx < self.rightIdx:
-                while self.array[self.leftIdx] <= self.array[self.pivotIdx] and self.leftIdx < len(self.array)-1:
+                while arr[self.leftIdx] <= arr[self.pivotIdx] and self.leftIdx < len(arr)-1:
                     self.leftIdx += 1
-                    yield f"Left incremented as {self.array[self.leftIdx - 1]} <= {self.array[self.pivotIdx]}"
+                    yield (f"Left incremented \n as {arr[self.leftIdx - 1]} <= {arr[self.pivotIdx]}", True, arr)
                     
-                while self.array[self.rightIdx] >= self.array[self.pivotIdx] and self.rightIdx >= 1:
+                while arr[self.rightIdx] >= arr[self.pivotIdx] and self.rightIdx >= 1:
                     self.rightIdx -= 1
-                    yield f"Right decremented as {self.array[self.rightIdx + 1]} >= {self.array[self.pivotIdx]}"
+                    yield (f"Right decremented \n as {arr[self.rightIdx + 1]} >= {arr[self.pivotIdx]}", True, arr)
 
                 if self.leftIdx < self.rightIdx: #default case
-                    self.leftIdx, self.rightIdx = self.rightIdx, self.leftIdx
-                    yield "Left was not larger than right, so we swap left and right pointers and continue"
+                    tmp = arr[self.leftIdx]
+                    arr[self.leftIdx] = arr[self.rightIdx]
+                    arr[self.rightIdx] = tmp
+                    yield ("Left was not larger than right, so \n we swap the values of left and right \n (NOT THE POINTERS) and continue.", False, arr)
 
-                elif self.leftIdx >= self.rightIdx:
-                    yield "Left and right have crossed, \n so we swap pointer and right \n and partition was successful"
-                    tmp = self.array[self.rightIdx]
-                    self.array[self.rightIdx] = self.array[self.pivotIdx]
-                    self.array[self.pivotIdx] = tmp
-                    return self.rightIdx
+            if self.leftIdx >= self.rightIdx:
+                tmp = arr[self.pivotIdx]
+                arr[self.pivotIdx] = arr[self.rightIdx]
+                arr[self.rightIdx] = tmp
+                yield ("Left and right have crossed, \n so we swap pivot and right value \n and partition was successful", True, arr)
+                return self.rightIdx
 
-    def Partition(self, wantsSteps):
+    def Partition(self, arr, wantsSteps):
         '''A function that can choose whether to run the partition in normal mode or in stepping mode'''
-        generator = self._Partition()
+        generator = self._Partition(arr)
 
         if not wantsSteps:
             while True:
@@ -57,19 +59,19 @@ class QuickSort:
         else:
             return generator
 
-    def _QuickSort(self) -> Iterator:
-        if len(self.array) <= 1:
-            return self.array
+    def _QuickSort(self, arr) -> Iterator:
+        if len(arr) <= 1:
+            return arr
         else:
-            firstPartition = self.Partition(self.array, False)
-            lhs = self.array[:firstPartition]
+            firstPartition = self.Partition(arr, False)
+            lhs = arr[:firstPartition]
             yield f"Take the left hand side up to \n and not including the partition itself: {lhs}"
-            rhs = self.array[firstPartition + 1:]
-            yield f"Take the right hand side \n from and not including the partition itself \n to the end of the self.array: {rhs}"
-            return QuickSort(lhs, False) + [self.array[firstPartition]] + QuickSort(rhs, False)
+            rhs = arr[firstPartition + 1:]
+            yield f"Take the right hand side \n from and not including the partition itself \n to the end of the arr: {rhs}"
+            return self.QuickSort(lhs, False) + [arr[firstPartition]] + self.QuickSort(rhs, False)
 
-    def QuickSort(self, wantsSteps):
-        quickSortGenerator = self._QuickSort(self.array)
+    def QuickSort(self, arr, wantsSteps):
+        quickSortGenerator = self._QuickSort(arr)
 
         if not wantsSteps:
             while True:
