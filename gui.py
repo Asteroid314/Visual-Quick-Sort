@@ -1,76 +1,13 @@
+from misc import *
 from quicksort import *
 import tkinter
 from errors import *
 from typing import Callable
-from enum import Enum, auto
-
-class TutorialState(Enum):
-    IDLE = auto()
-    PARTITION_RUNNING = auto()
-    QUICK_SORT_RUNNING = auto()
-
-class Pointer:
-    def __init__(self, colour : str, idx : int, array : list, latches : bool):
-        self.colour = colour
-        self.idx = idx
-        self.defaultIdx = self.idx
-        self.array : list[tkinter.Label] = array
-        self.defaultColour = "White" #colour of default elements in the array
-        self.latches = latches
-        if self.latches:
-            self.latchChar = self.array[self.idx].cget("text")
-        
-    def InitialisePointer(self) -> None:
-        if self.idx >= len(self.array):
-            raise IndexError("The index set for this pointer is greater than the length of the array")
-        else:
-            self.array[self.idx].config(bg = self.colour)
-            
-    def RefreshPointerAndArray(self, newArray : list) -> None:
-        '''Refreshes the pointer to make sure overlaps do not cause it to disappear. Also if the pointer is latched to a character makes sure it follows
-        it at all times.'''
-        #refresh array
-        self.array = newArray
-        #refresh pointer
-        if self.latches:
-            self.array[self.idx].config(bg = self.defaultColour)
-            for index, element in enumerate(self.array):
-                if element.cget("text") == self.latchChar:
-                    self.idx = index
-                    break
-                
-        self.array[self.idx].config(bg = self.colour)
-    
-    def MovePointer(self, newIdx : int) -> None:
-        '''Function to move the pointer to another character. Will not work for pointers that are latched to a character since they cannot be moved to another character.'''
-        if not self.latches:
-            if type(newIdx) != int:
-                raise TypeError("newIdx must be of type integer")
-            elif newIdx >= len(self.array):
-                raise IndexError(f"Trying to move the pointer to an index that does not exist in the array: {newIdx}")
-            else:
-                if self.idx == newIdx: return
-                else:
-                    self.array[self.idx].config(bg = self.defaultColour)
-                    self.idx = newIdx
-                    self.array[self.idx].config(bg = self.colour)
-            return
-    
-    def HidePointer(self):
-        '''Function to stop the pointer displaying temporarily'''
-        self.array[self.idx].config(bg = self.defaultColour)
-        
-    def ShowPointer(self):
-        '''Function to show the pointer again.'''
-        self.array[self.idx].config(bg = self.colour)
-    
-    def ResetPointer(self):
-        self.MovePointer(self.defaultIdx)
 
 class Gui:
     def __init__(self, array : list, width : str = '500', height : str = '500'):
         #Array
-        self.array = array
+        self.array = [ArrayElement(idx, val) for idx, val in enumerate(array)]
         
         #Screen geometry variables
         self.width = width
@@ -88,7 +25,6 @@ class Gui:
         self.pivotPointer, self.leftPointer, self.rightPointer = None, None, None
         self.tutorialState = TutorialState.IDLE
         
-
     def RunTkinter(self) -> None:
         '''Initialises the geometry of tkinter screen and runs it'''
         self.root.geometry(f"{self.width}x{self.height}")
@@ -103,7 +39,7 @@ class Gui:
             for idx, val in enumerate(self.array):
                 label = tkinter.Label(
                     self.frame,
-                    text=str(val),
+                    text=str(val.value),
                     font=("Arial", 20),
                     width=4,
                     height=2,
@@ -113,10 +49,9 @@ class Gui:
 
                 label.grid(row=0, column=idx, padx=3)
                 self.labels.append(label)
-
         else:
             for idx, val in enumerate(self.array):
-                self.labels[idx].config(text=str(val))
+                self.labels[idx].config(text=str(val.value))
 
     def DrawTextLabel(self, firstTime : bool, newText: str | None = None) -> None:
         '''Initialises the text box which gives instructions, below the array'''
@@ -149,9 +84,9 @@ class Gui:
 
     def InitialisePointers(self, pivotColour : str, leftColour : str, rightColour : str) -> None:
         '''A function to create pivot pointer, left pointer and right pointer. The pivot pointer is always the first element'''
-        self.pivotPointer = Pointer(pivotColour, 0, self.labels, True)
-        self.leftPointer = Pointer(leftColour, 1, self.labels, False)
-        self.rightPointer = Pointer(rightColour, len(self.array) - 1, self.labels, False)
+        self.pivotPointer = Pointer(pivotColour, 0, self.labels, self.array, True)
+        self.leftPointer = Pointer(leftColour, 1, self.labels, self.array, False)
+        self.rightPointer = Pointer(rightColour, len(self.array) - 1, self.labels, self.array, False)
         
         self.pivotPointer.InitialisePointer()
         self.leftPointer.InitialisePointer()
@@ -159,9 +94,9 @@ class Gui:
         
     def RefreshPointers(self):
         '''Just refreshes the three pointers'''
-        self.pivotPointer.RefreshPointerAndArray(self.labels)
-        self.leftPointer.RefreshPointerAndArray(self.labels)
-        self.rightPointer.RefreshPointerAndArray(self.labels)
+        self.pivotPointer.RefreshPointerAndArrays(self.labels, self.array)
+        self.leftPointer.RefreshPointerAndArrays(self.labels, self.array)
+        self.rightPointer.RefreshPointerAndArrays(self.labels, self.array)
         
     def ResetPointers(self):
         '''Just resets the three pointers'''
@@ -219,11 +154,9 @@ class Gui:
         
         
     def ReceiveQuickSortData(self, switch : bool) -> None:
-        '''Two modes: do nothing or update pointers'''
-        quickSortPivotIdx, quickSortLeftIdx, quickSortRightIdx = self.quickSortInstance.pivotIdx, self.quickSortInstance.leftIdx, self.quickSortInstance.rightIdx
+        '''Two modes: do nothing or update non-latched pointers a.k.a left and right'''
+        quickSortLeftIdx, quickSortRightIdx = self.quickSortInstance.leftIdx, self.quickSortInstance.rightIdx
         if switch:
-            if quickSortPivotIdx != self.pivotPointer.idx:
-                self.pivotPointer.MovePointer(quickSortPivotIdx)
             if quickSortLeftIdx != self.leftPointer.idx:
                 self.leftPointer.MovePointer(quickSortLeftIdx)
             if quickSortRightIdx != self.rightPointer.idx:
