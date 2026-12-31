@@ -1,13 +1,25 @@
 from typing import Iterator
+from errors import *
 
 class QuickSortClass:
-    def __init__(self, pivotIdx, leftIdx, arrayLength):
+    def __init__(self, pivotIdx: int, leftIdx: int, arrayLength: int):
         self.pivotIdx = pivotIdx
         self.leftIdx = leftIdx
         self.arrayLength = arrayLength
         self.rightIdx = self.arrayLength - 1
         
-    def _Partition(self, arr) -> Iterator:
+    @property
+    def arrayLength(self) -> int:
+        return self._arrayLength
+    
+    @arrayLength.setter
+    def arrayLength(self, value : int):
+        if value <= 0:
+            raise ValueError("Array length must be 1 or greater!")
+        
+        self._arrayLength = value
+        
+    def _Partition(self, arr : list[int]) -> Iterator:
         '''This picks the first element of arr as the pivot, 
         and forces elements smaller than the pivot to the left and elements larger than it to the right. Wants steps stops
         the generation of steps which are used in the tutorial example'''
@@ -47,7 +59,7 @@ class QuickSortClass:
                 yield ("Left and right have crossed, \n so we swap pivot and right value \n and partition was successful", True, arr)
                 return self.rightIdx
 
-    def Partition(self, arr, wantsSteps):
+    def Partition(self, arr : list[int], wantsSteps : bool) -> list[int] | Iterator:
         '''A function that can choose whether to run the partition in normal mode or in stepping mode'''
         generator = self._Partition(arr)
 
@@ -60,7 +72,7 @@ class QuickSortClass:
         else:
             return generator
 
-    def _QuickSort(self, arr) -> Iterator:
+    def _QuickSort(self, arr : list[int]) -> Iterator:
         if len(arr) <= 1:
             return arr
         else:
@@ -72,7 +84,7 @@ class QuickSortClass:
             yield (f"Take the right hand side \n from and not including the partition itself \n to the end of the arr: {rhs}", False, arr)
             return self.QuickSort(lhs, False) + [arr[firstPartition]] + self.QuickSort(rhs, False)
 
-    def QuickSort(self, arr, wantsSteps):
+    def QuickSort(self, arr : list[int], wantsSteps : bool) -> list[int] | Iterator:
         quickSortGenerator = self._QuickSort(arr)
         if not wantsSteps:
             while True:
