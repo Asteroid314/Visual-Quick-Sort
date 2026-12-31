@@ -1,16 +1,17 @@
 from typing import Iterator
 
 class QuickSortClass:
-    def __init__(self, array, pivotIdx, leftIdx, rightIdx):
-        self.array = array
+    def __init__(self, pivotIdx, leftIdx, arrayLength):
         self.pivotIdx = pivotIdx
         self.leftIdx = leftIdx
-        self.rightIdx = rightIdx
+        self.arrayLength = arrayLength
+        self.rightIdx = self.arrayLength - 1
         
     def _Partition(self, arr) -> Iterator:
         '''This picks the first element of arr as the pivot, 
         and forces elements smaller than the pivot to the left and elements larger than it to the right. Wants steps stops
         the generation of steps which are used in the tutorial example'''
+        self.pivotIdx, self.leftIdx, self.rightIdx = 0, 1, len(arr) - 1
 
         if len(arr) == 1:
             return 0
@@ -43,7 +44,6 @@ class QuickSortClass:
                 tmp = arr[self.pivotIdx]
                 arr[self.pivotIdx] = arr[self.rightIdx]
                 arr[self.rightIdx] = tmp
-                self.pivotIdx, self.rightIdx = self.rightIdx, self.pivotIdx
                 yield ("Left and right have crossed, \n so we swap pivot and right value \n and partition was successful", True, arr)
                 return self.rightIdx
 
@@ -65,10 +65,11 @@ class QuickSortClass:
             return arr
         else:
             firstPartition = self.Partition(arr, False)
+            print(firstPartition, 'first partition idx')
             lhs = arr[:firstPartition]
-            yield f"Take the left hand side up to \n and not including the partition itself: {lhs}"
+            yield (f"Take the left hand side up to \n and not including the partition itself: {lhs}", False, arr)
             rhs = arr[firstPartition + 1:]
-            yield f"Take the right hand side \n from and not including the partition itself \n to the end of the arr: {rhs}"
+            yield (f"Take the right hand side \n from and not including the partition itself \n to the end of the arr: {rhs}", False, arr)
             return self.QuickSort(lhs, False) + [arr[firstPartition]] + self.QuickSort(rhs, False)
 
     def QuickSort(self, arr, wantsSteps):

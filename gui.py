@@ -49,6 +49,14 @@ class Pointer:
                     self.array[self.idx].config(bg = self.colour)
             return True
     
+    def HidePointer(self):
+        '''Function to stop the pointer displaying temporarily'''
+        self.array[self.idx].config(bg = self.defaultColour)
+        
+    def ShowPointer(self):
+        '''Function to show the pointer again.'''
+        self.array[self.idx].config(bg = self.colour)
+    
     def ResetPointer(self):
         self.MovePointer(self.defaultIdx)
 
@@ -68,9 +76,10 @@ class Gui:
         self.buttonsArray = []
         
         #Quick Sort variables
-        self.quickSortInstance = QuickSortClass(self.array, 0, 1, len(self.array) - 1)
+        self.quickSortInstance = QuickSortClass(0, 1, len(self.array))
         self.partitionInstructions, self.quickSortInstructions = None, None
         self.pivotPointer, self.leftPointer, self.rightPointer = None, None, None
+        self.isInTutorial = False
 
     def RunTkinter(self):
         '''Initialises the geometry of tkinter screen and runs it'''
@@ -130,11 +139,11 @@ class Gui:
             command = functionToCall
             ).pack(pady = 10))
 
-    def InitialisePointers(self):
+    def InitialisePointers(self, pivotColour, leftColour, rightColour):
         '''A function to create pivot pointer, left pointer and right pointer. The pivot pointer is always the first element'''
-        self.pivotPointer = Pointer("Red", 0, self.labels, True)
-        self.leftPointer = Pointer("Green", 1, self.labels, False)
-        self.rightPointer = Pointer("Cyan", len(self.labels) - 1, self.labels, False)
+        self.pivotPointer = Pointer(pivotColour, 0, self.labels, True)
+        self.leftPointer = Pointer(leftColour, 1, self.labels, False)
+        self.rightPointer = Pointer(rightColour, len(self.array) - 1, self.labels, False)
         
         self.pivotPointer.InitialisePointer()
         self.leftPointer.InitialisePointer()
@@ -155,34 +164,48 @@ class Gui:
 
     def PerformPartitionTutorial(self):
         '''Called when partition tutorial pressed. Undergoes the tutorial for how partitioning from the pivot works.'''
-        if self.partitionInstructions is None:
-            self.partitionInstructions = self.quickSortInstance.Partition(self.array, True) #we do want steps for this as it is part of the tutorial
-        try:
-            nextYield = next(self.partitionInstructions)
-            self.DrawTextLabel(False, nextYield[0])
-            self.array = nextYield[2]
-            self.DrawArrayOnScreen(False)
-            self.ReceiveQuickSortData(nextYield[1])
-        except StopIteration:
-            self.DrawTextLabel(False, "Partitioning tutorial complete!")
-            self.ResetPointers()
-            self.RefreshPointers()
+        if not self.isInTutorial:
+            if self.partitionInstructions is None:
+                self.partitionInstructions = self.quickSortInstance.Partition(self.array, True) #we do want steps for this as it is part of the tutorial
+            try:
+                nextYield = next(self.partitionInstructions)
+                self.DrawTextLabel(False, nextYield[0])
+                self.array = nextYield[2]
+                self.DrawArrayOnScreen(False)
+                self.ReceiveQuickSortData(nextYield[1])
+            except StopIteration:
+                self.isInTutorial = False
+                self.DrawTextLabel(False, "Partitioning tutorial complete!")
+                self.ResetPointers()
+                self.RefreshPointers()
+        else:
+            self.DrawTextLabel(False, "Please do not attempt to run the partitioning tutorial midway through another tutorial")
+                
         
-    def PerformQuicksortTutorial(self):
+    def PerformQuickSortTutorial(self):
         '''Called when self.nextButton is pressed. Undergoes the tutorial for how quickSort works 
         without manually performing the partitioning tutorial repeatedly'''
-        if self.quickSortInstructions is None:
-            self.quickSortInstructions = self.quickSortInstance.QuickSort(self.array, True)
-        try:
-            nextYield = next(self.quickSortInstructions)
-            self.DrawTextLabel(False, nextYield[0])
-            self.array = nextYield[2]
-            self.DrawArrayOnScreen(False)
-            self.ReceiveQuickSortData(nextYield[1])
-        except StopIteration:
-            self.DrawTextLabel(False, "Quick Sort tutorial complete!")
-            self.ResetPointers()
-            self.RefreshPointers()
+        if not self.isInTutorial:
+            if self.quickSortInstructions is None:
+                self.quickSortInstructions = self.quickSortInstance.QuickSort(self.array, True)
+            try:
+                nextYield = next(self.quickSortInstructions)
+                self.DrawTextLabel(False, nextYield[0])
+                self.array = nextYield[2]
+                self.DrawArrayOnScreen(False)
+                self.ReceiveQuickSortData(nextYield[1])
+                self.leftPointer.HidePointer()
+                self.rightPointer.HidePointer()
+            except StopIteration:
+                self.DrawTextLabel(False, "Quick Sort tutorial complete!")
+                self.ResetPointers()
+                self.RefreshPointers()
+        else:
+            self.DrawTextLabel(False, "Please do not run the quick sort tutorial midway through another one.")
+            
+    def ResetTutorial(self):
+        '''Resets everything. Means that the same gui instance can be used for several tutorials'''
+        pass
         
         
     def ReceiveQuickSortData(self, switch : bool):
