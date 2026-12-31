@@ -25,6 +25,7 @@ class Pointer:
         self.defaultColour = "White" #colour of default elements in the array
         self.latches = latches
         self.array = array
+        self.visible = True
         if self.latches:
             self.latchIdx = self.array[self.idx].id
         
@@ -33,44 +34,63 @@ class Pointer:
             raise IndexError("The index set for this pointer is greater than the length of the array")
         else:
             self.labels[self.idx].config(bg = self.colour)
+        
+    def LatchToCurrent(self) -> None:
+        '''A function to latch the value of the pointer to an element, allowing pointers to be latched during runtime'''
+        if not self.latches: self.latches = True
+        self.latchIdx = self.array[self.idx].id
             
-    def RefreshPointerAndArrays(self, newLabels : list, newArray : list) -> None:
+    def RefreshPointerAndArrays(self, newLabels : list | None = None, newArray : list | None = None) -> None:
         '''Refreshes the pointer to make sure overlaps do not cause it to disappear. Also if the pointer is latched to a character makes sure it follows
         it at all times.'''
         #refresh labels
-        self.labels = newLabels
-        self.array = newArray
+        if newLabels is not None:
+            self.labels = newLabels
+        if newArray is not None:
+            self.array = newArray
         #refresh pointer
         if self.latches:
-            self.labels[self.idx].config(bg = self.defaultColour)
+            if self.visible:
+                self.labels[self.idx].config(bg = self.defaultColour)
             for index, element in enumerate(self.array):
                 if element.id == self.latchIdx:
                     self.idx = index
-                
-        self.labels[self.idx].config(bg = self.colour)
+                    break
+                elif index == len(self.array) - 1:
+                    raise ValueError(f"Latched value has been removed from the array")
+        if self.visible:
+            self.labels[self.idx].config(bg = self.colour)
     
     def MovePointer(self, newIdx : int) -> None:
         '''Function to move the pointer to another character. Will not work for pointers that are latched to a character since they cannot be moved to another character.'''
         if not self.latches:
             if type(newIdx) != int:
                 raise TypeError("newIdx must be of type integer")
-            elif newIdx >= len(self.labels):
-                raise IndexError(f"Trying to move the pointer to an index that does not exist in the array: {newIdx}")
+            elif newIdx >= len(self.labels) or newIdx < 0:
+                raise IndexError(f"newIdx out of range: {newIdx}")
             else:
                 if self.idx == newIdx: return
                 else:
-                    self.labels[self.idx].config(bg = self.defaultColour)
+                    if self.visible:
+                        self.labels[self.idx].config(bg = self.defaultColour)
                     self.idx = newIdx
-                    self.labels[self.idx].config(bg = self.colour)
+                    if self.visible:
+                        self.labels[self.idx].config(bg = self.colour)
             return
     
     def HidePointer(self):
         '''Function to stop the pointer displaying temporarily'''
-        self.labels[self.idx].config(bg = self.defaultColour)
+        if self.visible:
+            self.labels[self.idx].config(bg = self.defaultColour)
+            self.visible = False
         
     def ShowPointer(self):
         '''Function to show the pointer again.'''
-        self.labels[self.idx].config(bg = self.colour)
+        if not self.visible:
+            self.labels[self.idx].config(bg = self.colour)
+            self.visible = True
     
     def ResetPointer(self):
+        if not self.visible:
+            self.ShowPointer()
         self.MovePointer(self.defaultIdx)

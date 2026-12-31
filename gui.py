@@ -3,11 +3,13 @@ from quicksort import *
 import tkinter
 from errors import *
 from typing import Callable
+from copy import deepcopy
 
 class Gui:
-    def __init__(self, array : list, width : str = '500', height : str = '500'):
+    def __init__(self, array : list, width : str = '750', height : str = '750'):
         #Array
         self.array = [ArrayElement(idx, val) for idx, val in enumerate(array)]
+        self.arrayReplica = deepcopy(self.array)
         
         #Screen geometry variables
         self.width = width
@@ -20,7 +22,7 @@ class Gui:
         self.buttonsArray = []
         
         #Quick Sort variables
-        self.quickSortInstance = QuickSortClass(0, 1, len(self.array))
+        self.quickSortInstance = None
         self.partitionInstructions, self.quickSortInstructions = None, None
         self.pivotPointer, self.leftPointer, self.rightPointer = None, None, None
         self.tutorialState = TutorialState.IDLE
@@ -64,7 +66,7 @@ class Gui:
                 bg = "light grey",
                 fg = "black",
                 width = 40,
-                height = 5
+                height = 10
             )
             self.textBox.pack(pady = 20)
         else:
@@ -84,7 +86,7 @@ class Gui:
             ).pack(pady = 10))
 
     def InitialisePointers(self, pivotColour : str, leftColour : str, rightColour : str) -> None:
-        '''A function to create pivot pointer, left pointer and right pointer. The pivot pointer is always the first element'''
+        '''A function to create pivot pointer, left pointer and right pointer. This also initialises the instance of quick sort.'''
         self.pivotPointer = Pointer(pivotColour, 0, self.labels, self.array, True)
         self.leftPointer = Pointer(leftColour, 1, self.labels, self.array, False)
         self.rightPointer = Pointer(rightColour, len(self.array) - 1, self.labels, self.array, False)
@@ -93,17 +95,19 @@ class Gui:
         self.leftPointer.InitialisePointer()
         self.rightPointer.InitialisePointer()
         
+        self.quickSortInstance = QuickSortClass(self.pivotPointer, self.leftPointer, self.rightPointer)
+        
     def RefreshPointers(self):
         '''Just refreshes the three pointers'''
-        self.pivotPointer.RefreshPointerAndArrays(self.labels, self.array)
         self.leftPointer.RefreshPointerAndArrays(self.labels, self.array)
         self.rightPointer.RefreshPointerAndArrays(self.labels, self.array)
+        self.pivotPointer.RefreshPointerAndArrays(self.labels, self.array)
         
     def ResetPointers(self):
         '''Just resets the three pointers'''
-        self.pivotPointer.ResetPointer()
         self.leftPointer.ResetPointer()
         self.rightPointer.ResetPointer()
+        self.pivotPointer.ResetPointer()
         
 
     def PerformPartitionTutorial(self) -> None:
@@ -123,6 +127,8 @@ class Gui:
         except StopIteration:
             self.tutorialState = TutorialState.IDLE
             self.DrawTextLabel(False, "Partitioning tutorial complete!")
+            self.array = self.arrayReplica
+            self.DrawArrayOnScreen(False)
             self.ResetPointers()
             self.RefreshPointers()
         
@@ -146,17 +152,18 @@ class Gui:
         except StopIteration:
             self.tutorialState = TutorialState.IDLE
             self.DrawTextLabel(False, "Quick Sort tutorial complete!")
+            self.array = self.arrayReplica
+            self.DrawArrayOnScreen(False)
             self.ResetPointers()
             self.RefreshPointers()
             
     def ResetTutorial(self) -> None:
         '''Resets everything. Means that the same gui instance can be used for several tutorials'''
         pass
-        
-        
+ 
     def ReceiveQuickSortData(self, switch : bool) -> None:
         '''Two modes: do nothing or update non-latched pointers (a.k.a left and right) so that they move to their new positions.'''
-        quickSortLeftIdx, quickSortRightIdx = self.quickSortInstance.leftIdx, self.quickSortInstance.rightIdx
+        quickSortLeftIdx, quickSortRightIdx = self.quickSortInstance.leftPointer.idx, self.quickSortInstance.rightPointer.idx
         if switch:
             if quickSortLeftIdx != self.leftPointer.idx:
                 self.leftPointer.MovePointer(quickSortLeftIdx)
