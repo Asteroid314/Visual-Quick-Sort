@@ -32,6 +32,7 @@ class Gui:
         self.root.mainloop()
 
     def DrawArrayOnScreen(self, firstTime : bool) -> None:
+        '''Draws the initial array on screen. Has options to either redraw or initially draw depending on whether it is the first time or not.'''
         if firstTime:
             self.frame = tkinter.Frame(self.root)
             self.frame.pack(expand=True)
@@ -154,7 +155,7 @@ class Gui:
         
         
     def ReceiveQuickSortData(self, switch : bool) -> None:
-        '''Two modes: do nothing or update non-latched pointers a.k.a left and right'''
+        '''Two modes: do nothing or update non-latched pointers (a.k.a left and right) so that they move to their new positions.'''
         quickSortLeftIdx, quickSortRightIdx = self.quickSortInstance.leftIdx, self.quickSortInstance.rightIdx
         if switch:
             if quickSortLeftIdx != self.leftPointer.idx:
