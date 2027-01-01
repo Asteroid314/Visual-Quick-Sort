@@ -13,7 +13,7 @@ class QuickSortClass:
         if self.pivotPointer.idx >= len(arr) or self.pivotPointer.idx < 0 \
         or self.leftPointer.idx >= len(arr) or self.leftPointer.idx < 0 \
         or self.rightPointer.idx >= len(arr) or self.rightPointer.idx < 0:
-            raise ValueError("Pivot indexes must point to an element inside the array!")
+            raise ValueError("Pointers must point to an element inside the array")
         
     def _Partition(self, arr : list[ArrayElement]) -> Iterator:
         '''This picks the first element of arr as the pivot, 
@@ -72,11 +72,15 @@ class QuickSortClass:
             return arr
         else:
             firstPartition = self.Partition(arr, False)
-            print(firstPartition, 'first partition idx')
             lhs = arr[:firstPartition]
-            yield (f"Take the left hand side up to \n and not including the partition itself: {lhs}", False, arr)
+            yield (f"Take the left hand side up to \n and not including the partition itself: {[v.value for v in lhs]}", False, arr)
             rhs = arr[firstPartition + 1:]
-            yield (f"Take the right hand side \n from and not including the partition itself \n to the end of the arr: {rhs}", False, arr)
+            yield (f"Take the right hand side \n from and not including the partition itself \n to the end of the arr: {[v.value for v in rhs]}", False, arr)
+            sortedLhs = self.QuickSort(lhs, True)
+            sortedRhs = self.QuickSort(rhs, True)
+            yield from sortedLhs
+            yield from sortedRhs
+            
             return self.QuickSort(lhs, False) + [arr[firstPartition]] + self.QuickSort(rhs, False)
 
     def QuickSort(self, arr : list[ArrayElement], wantsSteps : bool) -> list[ArrayElement] | Iterator:

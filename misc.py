@@ -30,10 +30,14 @@ class Pointer:
             self.latchIdx = self.array[self.idx].id
         
     def InitialisePointer(self) -> None:
-        if self.idx >= len(self.labels):
-            raise IndexError("The index set for this pointer is greater than the length of the array")
+        if self.idx < 0 or self.idx >= len(self.labels):
+            raise IndexError(f"The pointer with index {self.idx} does not point inside the array")
         else:
             self.labels[self.idx].config(bg = self.colour)
+        
+        if self.latches:
+            self.latchIdx = self.array[self.idx].id
+            print(self.latchIdx)
         
     def LatchToCurrent(self) -> None:
         '''A function to latch the value of the pointer to an element, allowing pointers to be latched during runtime'''
@@ -78,19 +82,30 @@ class Pointer:
                         self.labels[self.idx].config(bg = self.colour)
             return
     
-    def HidePointer(self):
+    def HidePointer(self) -> None:
         '''Function to stop the pointer displaying temporarily'''
         if self.visible:
             self.labels[self.idx].config(bg = self.defaultColour)
             self.visible = False
         
-    def ShowPointer(self):
+    def ShowPointer(self) -> None:
         '''Function to show the pointer again.'''
         if not self.visible:
             self.labels[self.idx].config(bg = self.colour)
             self.visible = True
     
-    def ResetPointer(self):
-        if not self.visible:
-            self.ShowPointer()
-        self.MovePointer(self.defaultIdx)
+    def ResetPointer(self, newIdx : None | int = None) -> None:
+        '''Resets the pointer back to its default index or a new one if chosen. This overrides latched pointers as well'''
+        if newIdx is None:
+            if not self.visible:
+                self.ShowPointer()
+            self.MovePointer(self.defaultIdx)
+            self.idx = self.defaultIdx
+        else:
+            if type(newIdx) != int:
+                raise Exception("New index must be an integer")
+            if not 0 <= newIdx < len(self.array):
+                raise Exception("New index must be pointing to an element inside the array")
+            if self.latches:
+                self.latchIdx = self.array[newIdx].id
+            self.idx = self.defaultIdx = newIdx

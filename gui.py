@@ -147,8 +147,8 @@ class Gui:
             self.array = nextYield[2]
             self.DrawArrayOnScreen(False)
             self.ReceiveQuickSortData(nextYield[1])
-            self.leftPointer.HidePointer()
-            self.rightPointer.HidePointer()
+            self.ResetPointers()
+            self.RefreshPointers()
         except StopIteration:
             self.tutorialState = TutorialState.IDLE
             self.DrawTextLabel(False, "Quick Sort tutorial complete!")
